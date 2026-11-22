@@ -39,4 +39,6 @@ easyms:
       enabled: false
 
 management.endpoints.web.exposure.include: "*"
+# messaging is demoed under the "rabbit" profile only: no broker is expected by default
+management.health.rabbit.enabled: false
 spring.config.import: optional:configserver:http://localhost:2001
