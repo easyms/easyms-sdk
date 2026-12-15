@@ -15,5 +15,6 @@ easyms:
       url: http://elastic:changeme@localhost:9200
 management:
   tracing:
-    enabled: true
+    export:
+      enabled: true
 

@@ -8,9 +8,11 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.env.Environment;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -23,6 +25,16 @@ class ITSecuredStarterChain extends AbstractTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private Environment environment;
+
+    @Test
+    void should_carry_the_defaults_each_starter_ships_into_the_environment() {
+        assertThat(environment.getProperty("swagger.paths")).isEqualTo("/api/**");
+        assertThat(environment.getProperty("swagger.api.info.title")).isEqualTo("Easy-ms-Secured");
+        assertThat(environment.getProperty("springdoc.show-actuator")).isEqualTo("false");
+    }
 
     @Test
     void should_refuse_a_protected_route_when_no_token_is_sent() throws Exception {

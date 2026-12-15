@@ -3,8 +3,8 @@ package com.easyms.messaging;
 
 import com.easyms.messaging.autoconfigure.EasyMsMessagingAutoConfiguration;
 import com.easyms.messaging.autoconfigure.EasyMsMessagingEnvProcessor;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.WebApplicationType;
@@ -23,10 +23,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Slf4j
 class EasymsMessagingTest {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new JsonMapper();
 
     @Test
-    void should_send_message() throws JsonProcessingException {
+    void should_send_message() {
         try (ConfigurableApplicationContext context = new SpringApplicationBuilder(
                 TestChannelBinderConfiguration.getCompleteConfiguration(CustomConfiguration.class, EasyMsMessagingAutoConfiguration.class, EasyMsMessagingEnvProcessor.class))
                 .web(WebApplicationType.NONE).run("--spring.jmx.enabled=false")) {

@@ -2,12 +2,13 @@ package com.easyms.security.azuread.ms.config;
 
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadTrustedIssuerRepository;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.properties.AadAuthorizationServerEndpoints;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator;
 import com.nimbusds.jwt.SignedJWT;
 import org.bouncycastle.util.io.pem.PemReader;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -134,7 +135,8 @@ public class CustomJwtDecoderConfiguration {
             validators.add(new JwtClaimValidator("aud", a -> validAudiences.containsAll((Collection<?>) a)));
         }
 
-        validators.add(new AadJwtIssuerValidator());
+        validators.add(new AadJwtIssuerValidator(
+                new AadTrustedIssuerRepository(aadAuthenticationProperties.getProfile().getTenantId())));
         validators.add(new JwtTimestampValidator());
         return validators;
     }
