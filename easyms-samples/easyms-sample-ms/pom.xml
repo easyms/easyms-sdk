@@ -20,7 +20,6 @@
         <dependency>
             <groupId>jakarta.inject</groupId>
             <artifactId>jakarta.inject-api</artifactId>
-            <version>${jakarta.inject.api.version}</version>
         </dependency>
         <dependency>
             <groupId>com.easyms</groupId>

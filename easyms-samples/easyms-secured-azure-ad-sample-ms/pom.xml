@@ -48,7 +48,6 @@
         <dependency>
             <groupId>jakarta.inject</groupId>
             <artifactId>jakarta.inject-api</artifactId>
-            <version>${jakarta.inject.api.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

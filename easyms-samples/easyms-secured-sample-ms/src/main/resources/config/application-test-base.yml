@@ -1,0 +1,8 @@
+
+spring:
+  jpa:
+    hibernate.ddl-auto: none
+  h2.console.enabled: false
+
+spring.liquibase.contexts: testData
+

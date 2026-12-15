@@ -1,0 +1,16 @@
+
+easyms:
+  azure:
+    keyvault:
+      enabled: true
+      endpoint: ${easyms.sampleazure.kv.uri}
+      clientId: ${easyms.sampleazure.kv.client-id}
+      clientSecret: ${easyms.sampleazure.kv.client-key}
+      tenant: ${easyms.sampleazure.kv.tenant}
+
+easyms.spring.cloud.azure.servicebus.credentials.file:
+  clientId: ${kvsecret-azurebus-sp}
+  clientSecret: ${kvsecret-azurebus-secret}
+  tenantId: ${kvsecret-azurebus-tenant}
+  subscriptionId: ${kvkvsecret-azurebus-subscription}
+

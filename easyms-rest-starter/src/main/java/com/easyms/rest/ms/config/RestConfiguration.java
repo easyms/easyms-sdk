@@ -45,6 +45,7 @@ public class RestConfiguration {
     @Primary
     public HttpComponentsClientHttpRequestFactory provideHttpComponentsClientHttpRequestFactory(HttpClient httpClient) {
         HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
+        /* TODO: `setConnectTimeout` was removed in Spring Framework 7.0. Set `ConnectionConfig.Builder.setConnectTimeout(Timeout)` on the connection manager when building the HttpClient; see https://hc.apache.org/httpcomponents-client-5.6.x/migration-guide/migration-to-classic.html and https://github.com/spring-projects/spring-framework/issues/35748 */
         factory.setConnectTimeout(DEFAULT_SERVICE_CONNECT_TIMEOUT);
         return factory;
     }

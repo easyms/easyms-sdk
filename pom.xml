@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.1.0</version>
+        <version>3.5.16</version>
         <relativePath/>
     </parent>
 
@@ -67,7 +67,7 @@
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <maven.version>3.8.7</maven.version>
         <jakarta.inject.api.version>2.0.1</jakarta.inject.api.version>
-        <jacoco.version>0.8.10</jacoco.version>
+        <jacoco.version>0.8.16</jacoco.version>
         <skip.unit.tests>false</skip.unit.tests>
         <skip.integration.tests>false</skip.integration.tests>
         <guava.version>31.0.1-jre</guava.version>
@@ -75,9 +75,9 @@
         <commons-collections4.version>4.4</commons-collections4.version>
         <app.id>${project.artifactId}</app.id>
         <swagger.project.contact>${project.description}</swagger.project.contact>
-        <spring-cloud-dependencies.version>2022.0.3</spring-cloud-dependencies.version>
+        <spring-cloud-dependencies.version>2025.0.3</spring-cloud-dependencies.version>
         <spring.boot-admin.version>3.0.4</spring.boot-admin.version>
-        <openapi.version>2.2.0</openapi.version>
+        <openapi.version>2.8.17</openapi.version>
         <logstash-logback-encoder.version>7.0.1</logstash-logback-encoder.version>
         <rakugakibox.logback.version>2.7.1</rakugakibox.logback.version>
         <spring.config.name>${project.artifactId}</spring.config.name>
@@ -221,7 +221,6 @@
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>versions-maven-plugin</artifactId>
-                    <version>2.16.0</version>
                     <configuration>
                         <generateBackupPoms>false</generateBackupPoms>
                     </configuration>
@@ -230,14 +229,21 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
-                    <version>3.11.0</version>
+                    <version>3.16.0</version>
                     <configuration>
-                        <release>17</release>
+                        <release>${java.version}</release>
                         <fork>true</fork>
                         <compilerVersion>${java.version}</compilerVersion>
                         <showDeprecation>true</showDeprecation>
                         <showWarnings>true</showWarnings>
                         <optimize>true</optimize>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>1.18.40</version>
+                            </path>
+                        </annotationProcessorPaths>
                     </configuration>
                 </plugin>
                 <!-- Surefire plugin : Unit test execution -->
@@ -483,7 +489,6 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-enforcer-plugin</artifactId>
-                    <version>${maven-enforcer-plugin.version}</version>
                     <executions>
                         <execution>
                             <id>enforce-versions</id>
@@ -519,7 +524,6 @@
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>build-helper-maven-plugin</artifactId>
-                    <version>3.4.0</version>
                     <executions>
                         <execution>
                             <id>timestamp-property</id>
@@ -607,23 +611,22 @@
                 <plugin>
                     <groupId>org.openrewrite.maven</groupId>
                     <artifactId>rewrite-maven-plugin</artifactId>
-                    <version>4.46.0</version>
+                    <version>6.46.1</version>
                     <configuration>
                         <activeRecipes>
-                            <recipe>org.openrewrite.java.migrate.UpgradeToJava17</recipe>
-                            <recipe>org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0</recipe>
+                            <recipe>org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0</recipe>
                         </activeRecipes>
                     </configuration>
                     <dependencies>
                         <dependency>
                             <groupId>org.openrewrite.recipe</groupId>
                             <artifactId>rewrite-migrate-java</artifactId>
-                            <version>1.20.0</version>
+                            <version>3.42.1</version>
                         </dependency>
                         <dependency>
                             <groupId>org.openrewrite.recipe</groupId>
                             <artifactId>rewrite-spring</artifactId>
-                            <version>4.36.0</version>
+                            <version>6.37.1</version>
                         </dependency>
                     </dependencies>
                 </plugin>
@@ -697,6 +700,11 @@
     </build>
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-access</artifactId>
+                <version>1.4.14</version>
+            </dependency>
 
             <dependency>
                 <groupId>org.springframework.cloud</groupId>

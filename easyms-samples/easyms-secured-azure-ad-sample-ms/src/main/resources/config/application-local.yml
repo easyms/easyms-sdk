@@ -1,0 +1,19 @@
+
+easyms:
+  azure:
+    activedirectory:
+      tenant: ${easyms.sampleazure.aad.tenant}
+      clientId: ${easyms.sampleazure.aad.clientId}
+      appIdUri: ${easyms.sampleazure.aad.appIdUri}
+      swaggerclientId: ${easyms.sampleazure.aad.swaggerclientId}
+      swaggerscopes: ${easyms.sampleazure.aad.swaggerscopes}
+  logging:
+    service:
+      name: test
+    elastic:
+      enabled: true
+      url: http://elastic:changeme@localhost:9200
+management:
+  tracing:
+    enabled: true
+

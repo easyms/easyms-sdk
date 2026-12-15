@@ -11,6 +11,8 @@ import com.easyms.security.azuread.ms.filter.RawAADAppRolesConverter;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -18,6 +20,8 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+
+import static org.springframework.security.config.Customizer.withDefaults;
 
 
 @Configuration
@@ -31,6 +35,7 @@ public class DefaultWebSecurityConfig {
     private final RawAADAppRolesConverter rawAADAppRolesConverter;
 
     @Bean
+    @Order(Ordered.LOWEST_PRECEDENCE)
     SecurityFilterChain filterChainDefault(HttpSecurity http) throws Exception {
         AadResourceServerHttpSecurityConfigurer aadResourceServerHttpSecurityConfigurer = new AadResourceServerHttpSecurityConfigurer()
                 .jwtGrantedAuthoritiesConverter(new CustomJwtGrantedAuthoritiesConverter(rawAADAppRolesConverter, properties.getClaimToAuthorityPrefixMap()));
@@ -43,10 +48,9 @@ public class DefaultWebSecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable);
 
         // @formatter:off
-        http.apply(aadResourceServerHttpSecurityConfigurer)
-                .and()
-                .authorizeHttpRequests()
-                .anyRequest().authenticated();
+        http.with(aadResourceServerHttpSecurityConfigurer, withDefaults())
+                .authorizeHttpRequests(requests -> requests
+                        .anyRequest().authenticated());
 
         return http.build();
     }
