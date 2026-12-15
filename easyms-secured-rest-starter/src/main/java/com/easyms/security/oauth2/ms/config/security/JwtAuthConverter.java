@@ -47,11 +47,15 @@ public class JwtAuthConverter implements Converter<Jwt, AbstractAuthenticationTo
 
     private Collection<? extends GrantedAuthority> extractResourceRoles(Jwt jwt) {
         Map<String, Object> resourceAccess = jwt.getClaim("resource_access");
+        if (resourceAccess == null) {
+            return Set.of();
+        }
         Map<String, Object> resource = (Map<String, Object>) resourceAccess.get(properties.getResourceId());
+        if (resource == null) {
+            return Set.of();
+        }
         Collection<String> resourceRoles = (Collection<String>) resource.get("roles");
-        if (resourceAccess == null
-                || (resource == null)
-                || (resourceRoles == null)) {
+        if (resourceRoles == null) {
             return Set.of();
         }
         return resourceRoles.stream()
