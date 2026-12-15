@@ -265,7 +265,7 @@
                             plugin are executed.
                         -->
                         <execution>
-                            <id>integration-tests</id>
+                            <id>default</id>
                             <goals>
                                 <goal>integration-test</goal>
                                 <goal>verify</goal>
