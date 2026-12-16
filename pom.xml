@@ -122,20 +122,26 @@
         <assembly.commons.dir>${project.build.directory}/commons</assembly.commons.dir>
         <bin.dir>${basedir}/target/classes/bin</bin.dir>
         <certsPath>/etc/certificates</certsPath>
+        <!-- Spring Boot 3.1 pins Testcontainers 1.18, which predates Docker Desktop moving its socket
+             out of /var/run: every container-backed test fails with "Could not find a valid Docker
+             environment" on a machine where the Docker CLI works perfectly. The strategy that reads the
+             current location arrives in 1.19. -->
+        <testcontainers.version>1.21.4</testcontainers.version>
+        <easyms.deploy.repository.id>SET_ME</easyms.deploy.repository.id>
+        <easyms.deploy.repository.url>SET_ME</easyms.deploy.repository.url>
     </properties>
 
+    <!-- Where `mvn deploy` publishes. It named one organisation's private feed, so anyone building this
+         SDK published into that organisation; the plugin repository pointed at the same feed, which also
+         made the build depend on it to resolve plugins. Both are now unset: `SET_ME` is this pom's own
+         idiom for a value the consumer supplies, and a deploy that forgets it fails naming the property
+         instead of publishing somewhere unintended. -->
     <distributionManagement>
         <repository>
-            <id>Maven_Feed2</id>
-            <url>https://pkgs.dev.azure.com/altengroup/muse-ng/_packaging/Maven_Feed2/maven/v1</url>
+            <id>${easyms.deploy.repository.id}</id>
+            <url>${easyms.deploy.repository.url}</url>
         </repository>
     </distributionManagement>
-    <pluginRepositories>
-        <pluginRepository>
-            <id>Maven_Feed2_plugins</id>
-            <url>https://pkgs.dev.azure.com/altengroup/muse-ng/_packaging/Maven_Feed2/maven/v1</url>
-        </pluginRepository>
-    </pluginRepositories>
 
     <build>
         <resources>
