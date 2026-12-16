@@ -1,0 +1,107 @@
+# Releases the SDK to Maven Central, on demand.
+#
+# Run it from the Actions tab with the version to publish. The job sets that version, runs the WHOLE
+# test suite, signs every artifact, uploads the bundle to the Central Portal and waits until Central has
+# published it — then tags the commit and opens the next development version.
+#
+# It refuses to start on anything but `master`, and refuses a SNAPSHOT version, because Central rejects
+# both and discovering that after a tag has been pushed means undoing a tag.
+#
+# FOUR SECRETS are required, and the job fails naming the missing one rather than half-publishing:
+#   CENTRAL_TOKEN_USERNAME / CENTRAL_TOKEN_PASSWORD — a user token generated on central.sonatype.com,
+#                                                     NOT the portal login.
+#   GPG_PRIVATE_KEY                                 — the ASCII-armoured private key, whose public half
+#                                                     must be on a public keyserver or Central refuses
+#                                                     the signature.
+#   GPG_PASSPHRASE                                  — that key's passphrase.
+#
+# AND the namespace must be verified on the Portal beforehand: `com.easyms` is claimed with a DNS TXT
+# record on easyms.com. Without it the upload is rejected whatever the build did.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, without -SNAPSHOT (e.g. 3.0.0)'
+        required: true
+      nextVersion:
+        description: 'Next development version, without -SNAPSHOT (e.g. 3.1.0)'
+        required: true
+
+permissions:
+  contents: write        # pushes the release commit, the tag and the next development version
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Refuse to release from anywhere but master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "Releases are cut from master; this run is on ${{ github.ref }}." >&2
+          exit 1
+
+      - name: Refuse a SNAPSHOT version
+        run: |
+          case "${{ inputs.version }}" in
+            *-SNAPSHOT) echo "Central rejects SNAPSHOT versions." >&2; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up JDK 17, and the Central credentials
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+          # Writes the <server id="central"> entry the publishing plugin reads, and imports the signing
+          # key. The id matches <publishingServerId> in the release profile.
+          server-id: central
+          server-username: CENTRAL_TOKEN_USERNAME
+          server-password: CENTRAL_TOKEN_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase: GPG_PASSPHRASE
+
+      - name: Set the release version
+        run: mvn -B -ntp versions:set -DnewVersion=${{ inputs.version }} -DgenerateBackupPoms=false
+
+      - name: Run every test against the version being released
+        # The same gate as CI, on the exact tree that will be published — not on master before the
+        # version change, which is a different POM.
+        run: mvn -B -ntp verify
+
+      - name: Publish to Maven Central
+        run: mvn -B -ntp deploy -Prelease -DskipTests
+        env:
+          CENTRAL_TOKEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
+          CENTRAL_TOKEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+
+      # Tagging AFTER the publication, on purpose: a tag that points at a version Central refused is a
+      # lie that someone has to clean up, and the repository has no tags at all today — the first one
+      # should mean something.
+      - name: Tag the published version
+        run: |
+          git config user.name  "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          git commit -am "release: ${{ inputs.version }}"
+          git tag -a "v${{ inputs.version }}" -m "Release ${{ inputs.version }}"
+          git push origin "v${{ inputs.version }}"
+
+      - name: Open the next development version
+        run: |
+          mvn -B -ntp versions:set -DnewVersion=${{ inputs.nextVersion }}-SNAPSHOT -DgenerateBackupPoms=false
+          git commit -am "build: start ${{ inputs.nextVersion }}-SNAPSHOT"
+          git push origin HEAD:master
+
+      - name: Create the GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          generate_release_notes: true

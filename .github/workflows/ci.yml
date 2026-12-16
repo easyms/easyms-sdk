@@ -1,0 +1,53 @@
+# Runs every test of the SDK on every push and every pull request.
+#
+# Until now this repository had no CI at all — no workflow, no Jenkinsfile, no pipeline — so a pull
+# request carried no check and the only gate was whatever the author ran locally.
+#
+# `mvn verify` runs BOTH phases: Surefire for the unit tests and Failsafe for the integration tests,
+# which start a real Keycloak through Testcontainers. GitHub's ubuntu runners ship a working Docker
+# daemon, so no extra service block is needed; a self-hosted runner without Docker would fail these
+# with "Could not find a valid Docker environment".
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  # A new push to the same branch cancels the previous run: nothing is gained by testing a commit that
+  # has already been superseded, and the Keycloak container makes these runs slow.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+
+      - name: Build and run every test
+        run: mvn -B -ntp verify
+
+      # Published whatever the outcome: on a red run these reports are the only way to see WHICH test
+      # failed and why, and a failed build that hides its reports costs a second run to find out.
+      - name: Publish the test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            **/target/surefire-reports/**
+            **/target/failsafe-reports/**
+          retention-days: 7
+          if-no-files-found: warn
