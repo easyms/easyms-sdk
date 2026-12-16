@@ -64,17 +64,33 @@ class AmountUtilsTest {
     }
 
     @Test
-    void DEFECT_a_division_loses_everything_when_the_dividend_has_no_decimals() {
-        // Measured, and NOT the intended behaviour: BigDecimal.divide(divisor, roundingMode) uses the
-        // scale of the DIVIDEND, so `1` (scale 0) is divided to a whole number — 0 — and the setScale(2)
-        // that follows can only pad it to 0.00. One third of one euro is reported as zero.
-        //
-        // The same applies with an explicit scale: the rounding happens before setScale, never after.
-        // Pinned rather than fixed: changing arithmetic semantics is a decision for the SDK's owners,
-        // and a test that records the behaviour is what makes the choice visible.
+    void a_division_keeps_its_decimals_even_when_the_dividend_has_none() {
+        // The case that was broken: BigDecimal.divide(divisor, roundingMode) returns a quotient with
+        // the scale of the DIVIDEND, so `1` divided by 3 was rounded to a whole number — 0 — and the
+        // setScale(2) applied afterwards could only pad it to 0.00. One third of one euro was reported
+        // as zero. Dividing at the target scale in one operation is what fixes it.
         assertThat(AmountUtils.divide(BigDecimal.ONE, new BigDecimal("3")))
-                .isEqualByComparingTo("0.00");
+                .isEqualByComparingTo("0.33");
+    }
+
+    @Test
+    void a_division_can_take_its_own_scale_and_rule() {
         assertThat(AmountUtils.divide(BigDecimal.ONE, new BigDecimal("3"), 4, RoundingMode.UP))
-                .isEqualByComparingTo("1.0000");
+                .isEqualByComparingTo("0.3334");
+    }
+
+    @Test
+    void a_division_rounds_half_to_even_like_the_rest_of_the_class() {
+        // 2.5 thousandths exactly: HALF_EVEN keeps 0.02, where HALF_UP would answer 0.03.
+        assertThat(AmountUtils.divide(new BigDecimal("0.05"), new BigDecimal("2")))
+                .isEqualByComparingTo("0.02");
+    }
+
+    @Test
+    void the_scale_of_a_division_is_always_the_one_asked_for() {
+        assertThat(AmountUtils.divide(BigDecimal.ONE, new BigDecimal("4")).toPlainString())
+                .isEqualTo("0.25");
+        assertThat(AmountUtils.divide(new BigDecimal("10"), new BigDecimal("2")).toPlainString())
+                .isEqualTo("5.00");
     }
 }
