@@ -11,7 +11,7 @@
     </parent>
 
 
-    <groupId>com.easyms</groupId>
+    <groupId>io.github.easyms</groupId>
     <artifactId>easyms-sdk</artifactId>
     <version>3.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
@@ -42,7 +42,7 @@
 
     <organization>
         <name>easyms</name>
-        <url>http://www.easyms.com</url>
+        <url>https://github.com/easyms/easyms-sdk</url>
     </organization>
     <licenses>
         <license>
@@ -558,7 +558,7 @@
                             <configuration>
                                 <artifactItems>
                                     <artifactItem>
-                                        <groupId>com.easyms</groupId>
+                                        <groupId>io.github.easyms</groupId>
                                         <artifactId>easyms-basic-starter</artifactId>
                                         <!-- do not put a version here so that we take the repo's one -->
                                         <type>jar</type>
@@ -716,57 +716,57 @@
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-rest-starter</artifactId>
                 <version>3.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-secured-rest-starter</artifactId>
                 <version>3.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-ad-secured-rest-starter</artifactId>
                 <version>3.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-service-bus-starter</artifactId>
                 <version>3.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-basic-starter</artifactId>
                 <version>3.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-messaging</artifactId>
                 <version>3.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-logging-starter</artifactId>
                 <version>3.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-test</artifactId>
                 <version>3.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-test</artifactId>
                 <version>3.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-common-secured-rest-starter</artifactId>
                 <version>3.0.0-SNAPSHOT</version>
             </dependency>
@@ -887,7 +887,7 @@
             </activation>
             <dependencies>
                 <dependency>
-                    <groupId>com.easyms</groupId>
+                    <groupId>io.github.easyms</groupId>
                     <artifactId>easyms-basic-starter</artifactId>
                 </dependency>
             </dependencies>
@@ -895,7 +895,7 @@
                 <pluginManagement>
                     <plugins>
                         <plugin>
-                            <groupId>com.easyms</groupId>
+                            <groupId>io.github.easyms</groupId>
                             <artifactId>main-class-extrator-plugin</artifactId>
                             <version>3.0.0-SNAPSHOT</version>
                             <executions>
@@ -969,7 +969,7 @@
                 </pluginManagement>
                 <plugins>
                     <plugin>
-                        <groupId>com.easyms</groupId>
+                        <groupId>io.github.easyms</groupId>
                         <artifactId>main-class-extrator-plugin</artifactId>
                     </plugin>
                     <plugin>
