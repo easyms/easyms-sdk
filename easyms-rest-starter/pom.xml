@@ -125,6 +125,13 @@
             <artifactId>httpclient5-cache</artifactId>
             <version>5.1.4</version>
         </dependency>
+        <!-- This module had no test dependency and no src/test, so the Jackson configuration, the amount
+             formatter and the utilities every consuming service relies on were never exercised. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
 
