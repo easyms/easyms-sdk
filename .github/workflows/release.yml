@@ -38,7 +38,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Longer than the plugin's own wait for Central, so the job never dies before the step it is
+    # waiting on can answer.
+    timeout-minutes: 90
 
     steps:
       - name: Refuse to release from anywhere but master or a maintenance line

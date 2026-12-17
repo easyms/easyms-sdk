@@ -1159,6 +1159,12 @@
                             <!-- Blocks until Central has actually published, so a green job means the
                                  artifact is there — not merely that the upload was accepted. -->
                             <waitUntil>published</waitUntil>
+                            <!-- The default cap is 1800 s, and the 3.0.0 release hit it exactly: Central
+                                 had accepted all 21 artifacts, reported no error and was still PUBLISHING
+                                 when the plugin gave up. A red job for a publication that then succeeded
+                                 is the worst outcome available, since it skips the tag and the next
+                                 version while the artifact goes out anyway. -->
+                            <waitMaxTime>3600</waitMaxTime>
                         </configuration>
                     </plugin>
                 </plugins>
