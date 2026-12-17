@@ -18,6 +18,7 @@
 
     <artifactId>easyms-secured-azure-ad-sample-ms</artifactId>
     <packaging>jar</packaging>
+    <name>easyms-secured-azure-ad-sample-ms</name>
     <dependencies>
         <dependency>
             <groupId>io.github.easyms</groupId>
