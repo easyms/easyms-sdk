@@ -1,7 +1,7 @@
 spring:
   cloud:
     function:
-     definition: sendDummy;onDummyReceive
+     definition: onDummyReceive
     stream:
       bindings:
         sendDummy-out-0:
@@ -10,3 +10,5 @@ spring:
           destination: dummy-topic
       poller:
         fixed-delay: 500
+
+management.health.rabbit.enabled: true

@@ -11,12 +11,15 @@
     </parent>
 
 
-    <groupId>com.easyms</groupId>
+    <groupId>io.github.easyms</groupId>
     <artifactId>easyms-sdk</artifactId>
-    <version>1.1.0-SNAPSHOT</version>
+    <version>4.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>easyms-starter-sdk</name>
+    <!-- Required by Maven Central, which refuses a deployment whose POM has no description. -->
+    <description>Spring Boot starters for EasyMS microservices: REST and error handling, OAuth2 security
+        over Keycloak, actuator and public-route chains, logging and messaging.</description>
 
     <prerequisites>
         <maven>${maven.version}</maven>
@@ -39,7 +42,7 @@
 
     <organization>
         <name>easyms</name>
-        <url>http://www.easyms.com</url>
+        <url>https://github.com/easyms/easyms-sdk</url>
     </organization>
     <licenses>
         <license>
@@ -122,20 +125,27 @@
         <assembly.commons.dir>${project.build.directory}/commons</assembly.commons.dir>
         <bin.dir>${basedir}/target/classes/bin</bin.dir>
         <certsPath>/etc/certificates</certsPath>
+        <!-- No testcontainers.version here on purpose. Under Spring Boot 3.1 this property pinned 1.21.4,
+             because the managed 1.18 predates Docker Desktop moving its socket and every container test
+             failed with "Could not find a valid Docker environment". Boot 4 manages a version that has
+             the fix AND renamed the modules to testcontainers-<module>; pinning a 1.x version back makes
+             the BOM unable to resolve those artifactIds at all. The BOM governs. -->
+
+        <easyms.deploy.repository.id>SET_ME</easyms.deploy.repository.id>
+        <easyms.deploy.repository.url>SET_ME</easyms.deploy.repository.url>
     </properties>
 
+    <!-- Where `mvn deploy` publishes. It named one organisation's private feed, so anyone building this
+         SDK published into that organisation; the plugin repository pointed at the same feed, which also
+         made the build depend on it to resolve plugins. Both are now unset: `SET_ME` is this pom's own
+         idiom for a value the consumer supplies, and a deploy that forgets it fails naming the property
+         instead of publishing somewhere unintended. -->
     <distributionManagement>
         <repository>
-            <id>Maven_Feed2</id>
-            <url>https://pkgs.dev.azure.com/altengroup/muse-ng/_packaging/Maven_Feed2/maven/v1</url>
+            <id>${easyms.deploy.repository.id}</id>
+            <url>${easyms.deploy.repository.url}</url>
         </repository>
     </distributionManagement>
-    <pluginRepositories>
-        <pluginRepository>
-            <id>Maven_Feed2_plugins</id>
-            <url>https://pkgs.dev.azure.com/altengroup/muse-ng/_packaging/Maven_Feed2/maven/v1</url>
-        </pluginRepository>
-    </pluginRepositories>
 
     <build>
         <resources>
@@ -553,7 +563,7 @@
                             <configuration>
                                 <artifactItems>
                                     <artifactItem>
-                                        <groupId>com.easyms</groupId>
+                                        <groupId>io.github.easyms</groupId>
                                         <artifactId>easyms-basic-starter</artifactId>
                                         <!-- do not put a version here so that we take the repo's one -->
                                         <type>jar</type>
@@ -722,59 +732,59 @@
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-rest-starter</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-secured-rest-starter</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-ad-secured-rest-starter</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-service-bus-starter</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-basic-starter</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-messaging</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-logging-starter</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-test</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-test</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
-                <groupId>com.easyms</groupId>
+                <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-common-secured-rest-starter</artifactId>
-                <version>1.1.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
@@ -921,10 +931,16 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 2.12.0 is older than what commons-compress 1.28 calls: it looks up
+             FileTimes.toUnixTime, added in 2.16, and fails with NoSuchMethodError. Being a compile-scope
+             dependency of this parent, the old version wins over every module — including the tests,
+             where Testcontainers uses commons-compress to tar a file into a container. Measured: every
+             integration test failed because the Keycloak realm was never copied in, and the symptom was
+             a container that times out waiting for a realm that does not exist. -->
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
-            <version>2.12.0</version>
+            <version>2.22.0</version>
         </dependency>
     </dependencies>
 
@@ -938,7 +954,7 @@
             </activation>
             <dependencies>
                 <dependency>
-                    <groupId>com.easyms</groupId>
+                    <groupId>io.github.easyms</groupId>
                     <artifactId>easyms-basic-starter</artifactId>
                 </dependency>
             </dependencies>
@@ -946,9 +962,9 @@
                 <pluginManagement>
                     <plugins>
                         <plugin>
-                            <groupId>com.easyms</groupId>
+                            <groupId>io.github.easyms</groupId>
                             <artifactId>main-class-extrator-plugin</artifactId>
-                            <version>1.1.0-SNAPSHOT</version>
+                            <version>4.0.0-SNAPSHOT</version>
                             <executions>
                                 <execution>
                                     <phase>compile</phase>
@@ -1020,7 +1036,7 @@
                 </pluginManagement>
                 <plugins>
                     <plugin>
-                        <groupId>com.easyms</groupId>
+                        <groupId>io.github.easyms</groupId>
                         <artifactId>main-class-extrator-plugin</artifactId>
                     </plugin>
                     <plugin>
@@ -1128,6 +1144,89 @@
                                 </goals>
                             </execution>
                         </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <!-- Everything Maven Central demands, and nothing on an ordinary build.
+             Activated by the release workflow with `-Prelease`; `mvn verify` is untouched, so a
+             developer never needs a GPG key to build.
+
+             Central refuses a deployment that lacks any of: a sources jar, a javadoc jar, a detached
+             GPG signature for every file, and a version that is not a SNAPSHOT. The publishing plugin
+             does NOT produce these — it uploads what the build made — which is why the three plugins
+             below are bound here explicitly rather than assumed. -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <!-- Javadoc is a publication requirement, not a quality gate: a missing
+                                 @param must not stop a release that the tests have already approved. -->
+                            <doclint>none</doclint>
+                            <failOnError>false</failOnError>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                                <configuration>
+                                    <gpgArguments>
+                                        <!-- No terminal on a runner: without loopback, gpg waits on a
+                                             pinentry prompt that never comes and the job hangs until
+                                             its timeout rather than failing. -->
+                                        <arg>--pinentry-mode</arg>
+                                        <arg>loopback</arg>
+                                    </gpgArguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <!-- extensions=true replaces the default deploy goal: `mvn deploy -Prelease`
+                             uploads a bundle to the Central Portal instead of writing to a repository. -->
+                        <extensions>true</extensions>
+                        <configuration>
+                            <!-- Matches the <server><id> the workflow writes into settings.xml. -->
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>true</autoPublish>
+                            <!-- Blocks until Central has actually published, so a green job means the
+                                 artifact is there — not merely that the upload was accepted. -->
+                            <waitUntil>published</waitUntil>
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>

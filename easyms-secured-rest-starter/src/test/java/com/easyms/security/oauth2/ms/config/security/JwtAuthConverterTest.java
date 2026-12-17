@@ -3,108 +3,134 @@ package com.easyms.security.oauth2.ms.config.security;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class JwtAuthConverterTest {
 
-    private static final String RESOURCE_ID = "easyms-app";
+    private static final String RESOURCE_ID = "my-client";
 
     private JwtAuthConverterProperties properties;
-    private JwtAuthConverter converter;
 
     @BeforeEach
     void setUp() {
         properties = new JwtAuthConverterProperties();
         properties.setResourceId(RESOURCE_ID);
-        converter = new JwtAuthConverter(properties);
+        properties.setPrincipalAttribute("preferred_username");
     }
 
     @Test
-    void should_map_the_resource_roles_to_authorities() {
-        Jwt jwt = jwtWithResourceRoles(List.of("admin", "user"));
+    void should_map_client_roles_when_realm_roles_are_disabled() {
+        Jwt jwt = jwt(clientRoles("admin", "user"), realmRoles("PLATFORM_OWNER"));
 
-        JwtAuthenticationToken token = (JwtAuthenticationToken) converter.convert(jwt);
-
-        assertThat(AuthorityUtils.authorityListToSet(token.getAuthorities())).containsExactlyInAnyOrder("admin", "user");
+        assertThat(authorities(jwt)).containsExactlyInAnyOrder("admin", "user");
     }
 
     @Test
-    void should_ignore_the_roles_of_another_resource() {
-        Jwt jwt = jwtBuilder()
-                .claim("resource_access", Map.of("another-app", Map.of("roles", List.of("admin"))))
-                .build();
+    void should_map_realm_roles_too_when_enabled() {
+        properties.setUseRealmRoles(true);
+        Jwt jwt = jwt(clientRoles("admin"), realmRoles("PLATFORM_OWNER", "ADMIN_CLIENT"));
 
-        JwtAuthenticationToken token = (JwtAuthenticationToken) converter.convert(jwt);
-
-        assertThat(token.getAuthorities()).isEmpty();
+        assertThat(authorities(jwt)).containsExactlyInAnyOrder("admin", "PLATFORM_OWNER", "ADMIN_CLIENT");
     }
 
     @Test
-    void should_grant_no_authority_when_the_token_carries_no_resource_access() {
-        Jwt jwt = jwtBuilder().build();
+    void should_map_realm_roles_when_token_has_no_resource_access() {
+        properties.setUseRealmRoles(true);
+        Jwt jwt = jwt(null, realmRoles("ADMIN_CLIENT"));
 
-        JwtAuthenticationToken token = (JwtAuthenticationToken) converter.convert(jwt);
-
-        assertThat(token.getAuthorities()).isEmpty();
+        assertThat(authorities(jwt)).containsExactly("ADMIN_CLIENT");
     }
 
     @Test
-    void should_grant_no_authority_when_the_resource_declares_no_role() {
-        Jwt jwt = jwtBuilder()
-                .claim("resource_access", Map.of(RESOURCE_ID, Map.of()))
-                .build();
+    void should_not_fail_when_token_carries_no_role_claim_at_all() {
+        properties.setUseRealmRoles(true);
+        Jwt jwt = jwt(null, null);
 
-        JwtAuthenticationToken token = (JwtAuthenticationToken) converter.convert(jwt);
+        assertThat(authorities(jwt)).isEmpty();
+    }
 
-        assertThat(token.getAuthorities()).isEmpty();
+    @Test
+    void should_ignore_roles_of_another_client() {
+        Jwt jwt = jwt(Map.of("another-client", Map.of("roles", List.of("admin"))), null);
+
+        assertThat(authorities(jwt)).isEmpty();
+    }
+
+    @Test
+    void should_ignore_malformed_role_claims() {
+        properties.setUseRealmRoles(true);
+        Jwt jwt = jwt(Map.of(RESOURCE_ID, "not-a-map"), Map.of("roles", "not-a-list"));
+
+        assertThat(authorities(jwt)).isEmpty();
+    }
+
+    @Test
+    void should_use_principal_attribute_as_name() {
+        Jwt jwt = jwt(clientRoles("admin"), null);
+
+        assertThat(new JwtAuthConverter(properties).convert(jwt).getName()).isEqualTo("jane.doe");
     }
 
     @Test
     void should_merge_the_scopes_with_the_resource_roles() {
-        Jwt jwt = jwtBuilder()
+        // The converter delegates to JwtGrantedAuthoritiesConverter as well as reading the role claims,
+        // so a token's scopes reach the authorities alongside its roles — with the SCOPE_ prefix Spring
+        // adds. Nothing else pins that the delegation survives.
+        Jwt jwt = Jwt.withTokenValue("token")
+                .header("alg", "RS256")
+                .claim("preferred_username", "jane.doe")
                 .claim("scope", "read write")
-                .claim("resource_access", Map.of(RESOURCE_ID, Map.of("roles", List.of("admin"))))
+                .claim("resource_access", clientRoles("admin"))
                 .build();
 
-        JwtAuthenticationToken token = (JwtAuthenticationToken) converter.convert(jwt);
-
-        assertThat(token.getAuthorities().stream().map(GrantedAuthority::getAuthority))
-                .containsExactlyInAnyOrder("SCOPE_read", "SCOPE_write", "admin");
+        assertThat(authorities(jwt)).containsExactlyInAnyOrder("SCOPE_read", "SCOPE_write", "admin");
     }
 
     @Test
-    void should_name_the_principal_after_the_subject_by_default() {
-        JwtAuthenticationToken token = (JwtAuthenticationToken) converter.convert(jwtWithResourceRoles(List.of("admin")));
-
-        assertThat(token.getName()).isEqualTo("subject-id");
-    }
-
-    @Test
-    void should_name_the_principal_after_the_configured_claim() {
-        properties.setPrincipalAttribute("preferred_username");
-
-        JwtAuthenticationToken token = (JwtAuthenticationToken) converter.convert(jwtWithResourceRoles(List.of("admin")));
-
-        assertThat(token.getName()).isEqualTo("jean.dupont@toto.com");
-    }
-
-    private Jwt jwtWithResourceRoles(List<String> roles) {
-        return jwtBuilder()
-                .claim("resource_access", Map.of(RESOURCE_ID, Map.of("roles", roles)))
+    void should_name_the_principal_after_the_subject_when_no_attribute_is_configured() {
+        // The documented default: with no principal-attribute, the name is the `sub` claim. The other
+        // principal test configures one, so without this case the fallback is never exercised.
+        properties.setPrincipalAttribute(null);
+        Jwt jwt = Jwt.withTokenValue("token")
+                .header("alg", "RS256")
+                .claim("sub", "subject-id")
+                .claim("resource_access", clientRoles("admin"))
                 .build();
+
+        assertThat(new JwtAuthConverter(properties).convert(jwt).getName()).isEqualTo("subject-id");
     }
 
-    private Jwt.Builder jwtBuilder() {
-        return Jwt.withTokenValue("token")
-                .header("alg", "none")
-                .subject("subject-id")
-                .claim("preferred_username", "jean.dupont@toto.com");
+    private Set<String> authorities(Jwt jwt) {
+        return new JwtAuthConverter(properties).convert(jwt).getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toSet());
+    }
+
+    private Map<String, Object> clientRoles(String... roles) {
+        return Map.of(RESOURCE_ID, Map.of("roles", List.of(roles)));
+    }
+
+    private Map<String, Object> realmRoles(String... roles) {
+        return Map.of("roles", List.of(roles));
+    }
+
+    private Jwt jwt(Map<String, Object> resourceAccess, Map<String, Object> realmAccess) {
+        Jwt.Builder builder = Jwt.withTokenValue("token")
+                .header("alg", "RS256")
+                .claim("preferred_username", "jane.doe");
+        if (resourceAccess != null) {
+            builder.claim("resource_access", resourceAccess);
+        }
+        if (realmAccess != null) {
+            builder.claim("realm_access", realmAccess);
+        }
+        return builder.build();
     }
 }

@@ -1,10 +1,18 @@
+easyms:
+  security:
+    oauth2:
+      # Path of the provider's endpoints, relative to the issuer. The defaults match the OpenID Connect
+      # layout Keycloak serves; another provider only has to override these two keys.
+      authorization-path: /protocol/openid-connect/auth
+      token-path: /protocol/openid-connect/token
+
 springdoc:
   show-actuator: false
   swagger-ui:
     oauth:
       use-pkce-with-authorization-code-grant: true
-      client-id: ${easyms.security.oauth2.swagger.client-id}
-      realm: ${easyms.security.oauth2.realm}
+      client-id: ${easyms.security.oauth2.swagger.client-id:}
+      realm: ${easyms.security.oauth2.realm:}
     groups-order: DESC
     default-models-expand-depth: -1
     disable-swagger-default-url: true
@@ -12,14 +20,8 @@ springdoc:
       enabled: true
     version: '@springdoc-openapi-starter-webmvc-ui.version@'
   oAuthFlow:
-    authorizationUrl: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/auth
-    tokenUrl: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/token
-logging:
-  level:
-    org:
-      springframework:
-        security: TRACE
-        web: TRACE
+    authorizationUrl: ${spring.security.oauth2.resourceserver.jwt.issuer-uri:}${easyms.security.oauth2.authorization-path}
+    tokenUrl: ${spring.security.oauth2.resourceserver.jwt.issuer-uri:}${easyms.security.oauth2.token-path}
 swagger:
   api:
     info:
@@ -28,7 +30,7 @@ swagger:
   securityDefinitions:
     oauthSecurity:
       type: oauth2
-      tokenRequestUrl: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/auth
-      tokenUrl: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/token
-      clientId: ${easyms.security.oauth2.swagger.client-id}
+      tokenRequestUrl: ${spring.security.oauth2.resourceserver.jwt.issuer-uri:}${easyms.security.oauth2.authorization-path}
+      tokenUrl: ${spring.security.oauth2.resourceserver.jwt.issuer-uri:}${easyms.security.oauth2.token-path}
+      clientId: ${easyms.security.oauth2.swagger.client-id:}
       scopes: openid
