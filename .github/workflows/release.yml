@@ -4,8 +4,9 @@
 # test suite, signs every artifact, uploads the bundle to the Central Portal and waits until Central has
 # published it — then tags the commit and opens the next development version.
 #
-# It refuses to start on anything but `master`, and refuses a SNAPSHOT version, because Central rejects
-# both and discovering that after a tag has been pushed means undoing a tag.
+# It runs from `master` or from a maintenance line named `<major>.x` — `master` carries the newest major,
+# `3.x` keeps the Spring Boot 3 line alive for consumers that have not migrated. It refuses a SNAPSHOT
+# version, because Central rejects one and discovering that after a tag has been pushed means undoing a tag.
 #
 # FOUR SECRETS are required, and the job fails naming the missing one rather than half-publishing:
 #   CENTRAL_TOKEN_USERNAME / CENTRAL_TOKEN_PASSWORD — a user token generated on central.sonatype.com,
@@ -15,8 +16,9 @@
 #                                                     the signature.
 #   GPG_PASSPHRASE                                  — that key's passphrase.
 #
-# AND the namespace must be verified on the Portal beforehand: `com.easyms` is claimed with a DNS TXT
-# record on easyms.com. Without it the upload is rejected whatever the build did.
+# AND the namespace must be verified on the Portal beforehand. `io.github.easyms` was verified on
+# 2026-12-17 by a public repository under the organisation, named after the key the Portal issued.
+# Central checks that repository anonymously, so a private one leaves the namespace pending in silence.
 name: Release
 
 on:
@@ -30,7 +32,8 @@ on:
         required: true
 
 permissions:
-  contents: write        # pushes the release commit, the tag and the next development version
+  contents: write        # pushes the tag and the branch carrying the next development version
+  pull-requests: write   # opens the pull request that moves the line to the next version
 
 jobs:
   release:
@@ -38,11 +41,13 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      - name: Refuse to release from anywhere but master
-        if: github.ref != 'refs/heads/master'
+      - name: Refuse to release from anywhere but master or a maintenance line
         run: |
-          echo "Releases are cut from master; this run is on ${{ github.ref }}." >&2
-          exit 1
+          case "${{ github.ref_name }}" in
+            master|[0-9]*.x) ;;
+            *) echo "Releases are cut from master or a <major>.x line; this run is on ${{ github.ref_name }}." >&2
+               exit 1 ;;
+          esac
 
       - name: Refuse a SNAPSHOT version
         run: |
@@ -54,7 +59,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up JDK 25, and the Central credentials
+      - name: Set up the JDK, and the Central credentials
         uses: actions/setup-java@v4
         with:
           java-version: '25'
@@ -67,6 +72,19 @@ jobs:
           server-password: CENTRAL_TOKEN_PASSWORD
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
           gpg-passphrase: GPG_PASSPHRASE
+
+      # The version is a free-text input and the publication is irreversible, so a typo would put a
+      # version on Central that nothing can take back. The POM already states what this line develops;
+      # the input only has to agree with it.
+      - name: Refuse a version this line does not declare
+        run: |
+          current=$(mvn -B -ntp -q help:evaluate -Dexpression=project.version -DforceStdout)
+          expected=${current%-SNAPSHOT}
+          if [ "${{ inputs.version }}" != "$expected" ]; then
+            echo "This line develops $current, so it releases $expected, not ${{ inputs.version }}." >&2
+            echo "To release something else, change the version on the branch first." >&2
+            exit 1
+          fi
 
       - name: Set the release version
         run: mvn -B -ntp versions:set -DnewVersion=${{ inputs.version }} -DgenerateBackupPoms=false
@@ -94,11 +112,22 @@ jobs:
           git tag -a "v${{ inputs.version }}" -m "Release ${{ inputs.version }}"
           git push origin "v${{ inputs.version }}"
 
-      - name: Open the next development version
+      # Through a pull request, not a direct push: a protected line refuses the job's own token, and
+      # that refusal would land AFTER the publication — a released artifact, a pushed tag, and a red
+      # job. The pull request leaves the same trace on every line, protected or not.
+      - name: Propose the next development version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          branch="chore/next-${{ inputs.nextVersion }}"
           mvn -B -ntp versions:set -DnewVersion=${{ inputs.nextVersion }}-SNAPSHOT -DgenerateBackupPoms=false
           git commit -am "build: start ${{ inputs.nextVersion }}-SNAPSHOT"
-          git push origin HEAD:master
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create \
+            --base "${{ github.ref_name }}" \
+            --head "$branch" \
+            --title "build: start ${{ inputs.nextVersion }}-SNAPSHOT after ${{ inputs.version }}" \
+            --body "Released ${{ inputs.version }} to Maven Central from \`${{ github.ref_name }}\`, tagged \`v${{ inputs.version }}\`. This moves the line on to its next development version. Merging it is what reopens the branch for work."
 
       - name: Create the GitHub release
         uses: softprops/action-gh-release@v2
