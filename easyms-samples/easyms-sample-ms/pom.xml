@@ -10,6 +10,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>easyms-sample-ms</artifactId>
+    <name>easyms-sample-ms</name>
     <description>Sample ms using easyms-rest-starter</description>
     <dependencyManagement>
         <dependencies>

@@ -10,6 +10,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>easyms-azure-test</artifactId>
+    <name>easyms-azure-test</name>
     <dependencyManagement>
         <dependencies>
             <dependency>
