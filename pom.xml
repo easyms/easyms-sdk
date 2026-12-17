@@ -13,7 +13,7 @@
 
     <groupId>io.github.easyms</groupId>
     <artifactId>easyms-sdk</artifactId>
-    <version>4.0.0-SNAPSHOT</version>
+    <version>4.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>easyms-starter-sdk</name>
@@ -738,57 +738,57 @@
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-rest-starter</artifactId>
-                <version>4.0.0-SNAPSHOT</version>
+                <version>4.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-secured-rest-starter</artifactId>
-                <version>4.0.0-SNAPSHOT</version>
+                <version>4.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-ad-secured-rest-starter</artifactId>
-                <version>4.0.0-SNAPSHOT</version>
+                <version>4.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-service-bus-starter</artifactId>
-                <version>4.0.0-SNAPSHOT</version>
+                <version>4.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-basic-starter</artifactId>
-                <version>4.0.0-SNAPSHOT</version>
+                <version>4.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-messaging</artifactId>
-                <version>4.0.0-SNAPSHOT</version>
+                <version>4.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-logging-starter</artifactId>
-                <version>4.0.0-SNAPSHOT</version>
+                <version>4.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-test</artifactId>
-                <version>4.0.0-SNAPSHOT</version>
+                <version>4.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-test</artifactId>
-                <version>4.0.0-SNAPSHOT</version>
+                <version>4.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-common-secured-rest-starter</artifactId>
-                <version>4.0.0-SNAPSHOT</version>
+                <version>4.1.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
@@ -968,7 +968,7 @@
                         <plugin>
                             <groupId>io.github.easyms</groupId>
                             <artifactId>main-class-extrator-plugin</artifactId>
-                            <version>4.0.0-SNAPSHOT</version>
+                            <version>4.1.0-SNAPSHOT</version>
                             <executions>
                                 <execution>
                                     <phase>compile</phase>
