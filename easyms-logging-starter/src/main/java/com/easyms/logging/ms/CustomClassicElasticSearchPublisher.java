@@ -26,11 +26,11 @@ public class CustomClassicElasticSearchPublisher extends ClassicElasticsearchPub
     }
 
     private void writeLogstashMarkerIfNecessary(JsonGenerator generator, Marker marker) throws IOException {
-        if (marker != null && marker instanceof LogstashMarker) {
-            ((LogstashMarker) marker).writeTo(generator);
+        if (marker != null && marker instanceof LogstashMarker logstashMarker) {
+            logstashMarker.writeTo(generator);
 
-            if (((LogstashMarker) marker).hasReferences()) {
-                for (Iterator<?> i = ((LogstashMarker) marker).iterator(); i.hasNext(); ) {
+            if (logstashMarker.hasReferences()) {
+                for (Iterator<?> i = logstashMarker.iterator(); i.hasNext(); ) {
                     Marker next = (Marker) i.next();
                     writeLogstashMarkerIfNecessary(generator, next);
                 }

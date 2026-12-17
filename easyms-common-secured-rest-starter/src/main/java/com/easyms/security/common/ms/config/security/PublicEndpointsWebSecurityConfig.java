@@ -3,6 +3,7 @@ package com.easyms.security.common.ms.config.security;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -11,7 +12,7 @@ import org.springframework.security.config.annotation.web.configurers.HeadersCon
 import org.springframework.security.config.annotation.web.configurers.HttpBasicConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.channel.ChannelProcessingFilter;
+import org.springframework.security.web.session.DisableEncodeUrlFilter;
 import org.springframework.security.web.authentication.Http403ForbiddenEntryPoint;
 
 /**
@@ -27,6 +28,7 @@ public class PublicEndpointsWebSecurityConfig {
     private final RoutesHandler routesHandler;
 
     @Bean
+    @Order(2)
     SecurityFilterChain filterChainPublic(HttpSecurity http) throws Exception {
         // @formatter:off
         http
@@ -42,7 +44,7 @@ public class PublicEndpointsWebSecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .headers(httpSecurityHeadersConfigurer -> httpSecurityHeadersConfigurer
                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
-                .addFilterBefore(corsFilter, ChannelProcessingFilter.class);
+                .addFilterBefore(corsFilter, DisableEncodeUrlFilter.class);
 
         // @formatter:on
 

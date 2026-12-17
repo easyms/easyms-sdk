@@ -54,10 +54,10 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up JDK 17, and the Central credentials
+      - name: Set up JDK 25, and the Central credentials
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '25'
           distribution: temurin
           cache: maven
           # Writes the <server id="central"> entry the publishing plugin reads, and imports the signing

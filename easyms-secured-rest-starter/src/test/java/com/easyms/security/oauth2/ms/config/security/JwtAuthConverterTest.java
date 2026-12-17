@@ -78,6 +78,35 @@ class JwtAuthConverterTest {
         assertThat(new JwtAuthConverter(properties).convert(jwt).getName()).isEqualTo("jane.doe");
     }
 
+    @Test
+    void should_merge_the_scopes_with_the_resource_roles() {
+        // The converter delegates to JwtGrantedAuthoritiesConverter as well as reading the role claims,
+        // so a token's scopes reach the authorities alongside its roles — with the SCOPE_ prefix Spring
+        // adds. Nothing else pins that the delegation survives.
+        Jwt jwt = Jwt.withTokenValue("token")
+                .header("alg", "RS256")
+                .claim("preferred_username", "jane.doe")
+                .claim("scope", "read write")
+                .claim("resource_access", clientRoles("admin"))
+                .build();
+
+        assertThat(authorities(jwt)).containsExactlyInAnyOrder("SCOPE_read", "SCOPE_write", "admin");
+    }
+
+    @Test
+    void should_name_the_principal_after_the_subject_when_no_attribute_is_configured() {
+        // The documented default: with no principal-attribute, the name is the `sub` claim. The other
+        // principal test configures one, so without this case the fallback is never exercised.
+        properties.setPrincipalAttribute(null);
+        Jwt jwt = Jwt.withTokenValue("token")
+                .header("alg", "RS256")
+                .claim("sub", "subject-id")
+                .claim("resource_access", clientRoles("admin"))
+                .build();
+
+        assertThat(new JwtAuthConverter(properties).convert(jwt).getName()).isEqualTo("subject-id");
+    }
+
     private Set<String> authorities(Jwt jwt) {
         return new JwtAuthConverter(properties).convert(jwt).getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)

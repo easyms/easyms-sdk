@@ -33,8 +33,7 @@ public class RawAADAppRolesConverter implements RolesConverter{
         Set<String> allRoles = Stream.concat(
                 normalizedRoles.stream()
                                 .map(s -> Optional.ofNullable(roleAndAuthoritiesMappingProperties.getRolesToRoles().get(s)))
-                                .filter(Optional::isPresent)
-                                .map(Optional::get)
+                                .flatMap(Optional::stream)
                                 .flatMap(Collection::stream),
                 normalizedRoles.stream())
                 .collect(Collectors.toSet());
@@ -66,8 +65,7 @@ public class RawAADAppRolesConverter implements RolesConverter{
                 .map(r -> (String) r)
                 .filter(Objects::nonNull)
                 .map(s -> Optional.ofNullable(roleAndAuthoritiesMappingProperties.getRolesToAuthorities().get(s)))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
+                .flatMap(Optional::stream)
                 .flatMap(Collection::stream)
                 .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toSet());

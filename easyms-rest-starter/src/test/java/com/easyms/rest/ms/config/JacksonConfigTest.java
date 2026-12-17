@@ -1,10 +1,14 @@
 package com.easyms.rest.ms.config;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.databind.ObjectMapper;
+// Jackson 3 moved the databind classes to tools.jackson; the ANNOTATIONS stayed under
+// com.fasterxml.jackson.annotation, so the two package roots coexist in this file on purpose.
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
+// Boot 4 moved it out of spring-boot-autoconfigure into its own spring-boot-jackson module, and the
+// package followed: org.springframework.boot.autoconfigure.jackson -> org.springframework.boot.jackson.autoconfigure.
+import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import java.time.LocalDate;

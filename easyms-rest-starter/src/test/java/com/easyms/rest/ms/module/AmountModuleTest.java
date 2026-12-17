@@ -1,6 +1,7 @@
 package com.easyms.rest.ms.module;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -20,7 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class AmountModuleTest {
 
-    private final ObjectMapper mapper = new ObjectMapper().registerModule(new AmountModule());
+    // Jackson 3 mappers are immutable: a module is added to a builder, not registered afterwards.
+    private final ObjectMapper mapper = JsonMapper.builder().addModule(new AmountModule()).build();
 
     @Test
     void an_amount_is_written_as_a_string_not_as_a_number() throws Exception {

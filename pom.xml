@@ -6,14 +6,14 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.1.0</version>
+        <version>4.1.3</version>
         <relativePath/>
     </parent>
 
 
     <groupId>io.github.easyms</groupId>
     <artifactId>easyms-sdk</artifactId>
-    <version>3.0.0-SNAPSHOT</version>
+    <version>4.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>easyms-starter-sdk</name>
@@ -65,12 +65,12 @@
 
 
     <properties>
-        <java.version>17</java.version>
+        <java.version>25</java.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <maven.version>3.8.7</maven.version>
         <jakarta.inject.api.version>2.0.1</jakarta.inject.api.version>
-        <jacoco.version>0.8.10</jacoco.version>
+        <jacoco.version>0.8.16</jacoco.version>
         <skip.unit.tests>false</skip.unit.tests>
         <skip.integration.tests>false</skip.integration.tests>
         <guava.version>31.0.1-jre</guava.version>
@@ -78,9 +78,9 @@
         <commons-collections4.version>4.4</commons-collections4.version>
         <app.id>${project.artifactId}</app.id>
         <swagger.project.contact>${project.description}</swagger.project.contact>
-        <spring-cloud-dependencies.version>2022.0.3</spring-cloud-dependencies.version>
-        <spring.boot-admin.version>3.0.4</spring.boot-admin.version>
-        <openapi.version>2.2.0</openapi.version>
+        <spring-cloud-dependencies.version>2026.0.0</spring-cloud-dependencies.version>
+        <spring.boot-admin.version>4.1.6</spring.boot-admin.version>
+        <openapi.version>3.0.3</openapi.version>
         <logstash-logback-encoder.version>7.0.1</logstash-logback-encoder.version>
         <rakugakibox.logback.version>2.7.1</rakugakibox.logback.version>
         <spring.config.name>${project.artifactId}</spring.config.name>
@@ -125,11 +125,12 @@
         <assembly.commons.dir>${project.build.directory}/commons</assembly.commons.dir>
         <bin.dir>${basedir}/target/classes/bin</bin.dir>
         <certsPath>/etc/certificates</certsPath>
-        <!-- Spring Boot 3.1 pins Testcontainers 1.18, which predates Docker Desktop moving its socket
-             out of /var/run: every container-backed test fails with "Could not find a valid Docker
-             environment" on a machine where the Docker CLI works perfectly. The strategy that reads the
-             current location arrives in 1.19. -->
-        <testcontainers.version>1.21.4</testcontainers.version>
+        <!-- No testcontainers.version here on purpose. Under Spring Boot 3.1 this property pinned 1.21.4,
+             because the managed 1.18 predates Docker Desktop moving its socket and every container test
+             failed with "Could not find a valid Docker environment". Boot 4 manages a version that has
+             the fix AND renamed the modules to testcontainers-<module>; pinning a 1.x version back makes
+             the BOM unable to resolve those artifactIds at all. The BOM governs. -->
+
         <easyms.deploy.repository.id>SET_ME</easyms.deploy.repository.id>
         <easyms.deploy.repository.url>SET_ME</easyms.deploy.repository.url>
     </properties>
@@ -230,7 +231,6 @@
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>versions-maven-plugin</artifactId>
-                    <version>2.16.0</version>
                     <configuration>
                         <generateBackupPoms>false</generateBackupPoms>
                     </configuration>
@@ -239,14 +239,21 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
-                    <version>3.11.0</version>
+                    <version>3.16.0</version>
                     <configuration>
-                        <release>17</release>
+                        <release>${java.version}</release>
                         <fork>true</fork>
                         <compilerVersion>${java.version}</compilerVersion>
                         <showDeprecation>true</showDeprecation>
                         <showWarnings>true</showWarnings>
                         <optimize>true</optimize>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>1.18.48</version>
+                            </path>
+                        </annotationProcessorPaths>
                     </configuration>
                 </plugin>
                 <!-- Surefire plugin : Unit test execution -->
@@ -274,7 +281,7 @@
                             plugin are executed.
                         -->
                         <execution>
-                            <id>integration-tests</id>
+                            <id>default</id>
                             <goals>
                                 <goal>integration-test</goal>
                                 <goal>verify</goal>
@@ -492,7 +499,6 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-enforcer-plugin</artifactId>
-                    <version>${maven-enforcer-plugin.version}</version>
                     <executions>
                         <execution>
                             <id>enforce-versions</id>
@@ -528,7 +534,6 @@
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>build-helper-maven-plugin</artifactId>
-                    <version>3.4.0</version>
                     <executions>
                         <execution>
                             <id>timestamp-property</id>
@@ -574,7 +579,7 @@
                 <plugin>
                     <groupId>com.google.cloud.tools</groupId>
                     <artifactId>jib-maven-plugin</artifactId>
-                    <version>2.6.0</version>
+                    <version>3.5.4</version>
                     <configuration>
                         <from>
                             <image>
@@ -616,23 +621,22 @@
                 <plugin>
                     <groupId>org.openrewrite.maven</groupId>
                     <artifactId>rewrite-maven-plugin</artifactId>
-                    <version>4.46.0</version>
+                    <version>6.46.1</version>
                     <configuration>
                         <activeRecipes>
-                            <recipe>org.openrewrite.java.migrate.UpgradeToJava17</recipe>
-                            <recipe>org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0</recipe>
+                            <recipe>org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0</recipe>
                         </activeRecipes>
                     </configuration>
                     <dependencies>
                         <dependency>
                             <groupId>org.openrewrite.recipe</groupId>
                             <artifactId>rewrite-migrate-java</artifactId>
-                            <version>1.20.0</version>
+                            <version>3.42.1</version>
                         </dependency>
                         <dependency>
                             <groupId>org.openrewrite.recipe</groupId>
                             <artifactId>rewrite-spring</artifactId>
-                            <version>4.36.0</version>
+                            <version>6.37.1</version>
                         </dependency>
                     </dependencies>
                 </plugin>
@@ -706,7 +710,19 @@
     </build>
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-access</artifactId>
+                <version>1.4.14</version>
+            </dependency>
 
+            <dependency>
+                <groupId>com.azure.spring</groupId>
+                <artifactId>spring-cloud-azure-dependencies</artifactId>
+                <version>7.5.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
@@ -718,57 +734,57 @@
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-rest-starter</artifactId>
-                <version>3.0.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-secured-rest-starter</artifactId>
-                <version>3.0.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-ad-secured-rest-starter</artifactId>
-                <version>3.0.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-service-bus-starter</artifactId>
-                <version>3.0.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-basic-starter</artifactId>
-                <version>3.0.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-messaging</artifactId>
-                <version>3.0.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-logging-starter</artifactId>
-                <version>3.0.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-test</artifactId>
-                <version>3.0.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-azure-test</artifactId>
-                <version>3.0.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easyms</groupId>
                 <artifactId>easyms-common-secured-rest-starter</artifactId>
-                <version>3.0.0-SNAPSHOT</version>
+                <version>4.0.0-SNAPSHOT</version>
             </dependency>
 
             <dependency>
@@ -785,6 +801,46 @@
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
                 <version>${openapi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-starter-config</artifactId>
+                <version>5.0.7</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-starter-openfeign</artifactId>
+                <version>5.0.4</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-stream</artifactId>
+                <version>5.0.5</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-stream-binder-rabbit</artifactId>
+                <version>5.0.5</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-stream-test-binder</artifactId>
+                <version>5.0.5</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-stream-test-support</artifactId>
+                <version>5.0.5</version>
+            </dependency>
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>1.21.4</version>
+            </dependency>
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>postgresql</artifactId>
+                <version>1.21.4</version>
             </dependency>
             <dependency>
                 <groupId>net.logstash.logback</groupId>
@@ -806,6 +862,11 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-collections4</artifactId>
                 <version>${commons-collections4.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.maven.plugin-tools</groupId>
+                <artifactId>maven-plugin-annotations</artifactId>
+                <version>3.13.1</version>
             </dependency>
             <dependency>
                 <groupId>net.rakugakibox.spring.boot</groupId>
@@ -870,10 +931,16 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 2.12.0 is older than what commons-compress 1.28 calls: it looks up
+             FileTimes.toUnixTime, added in 2.16, and fails with NoSuchMethodError. Being a compile-scope
+             dependency of this parent, the old version wins over every module — including the tests,
+             where Testcontainers uses commons-compress to tar a file into a container. Measured: every
+             integration test failed because the Keycloak realm was never copied in, and the symptom was
+             a container that times out waiting for a realm that does not exist. -->
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
-            <version>2.12.0</version>
+            <version>2.22.0</version>
         </dependency>
     </dependencies>
 
@@ -897,7 +964,7 @@
                         <plugin>
                             <groupId>io.github.easyms</groupId>
                             <artifactId>main-class-extrator-plugin</artifactId>
-                            <version>3.0.0-SNAPSHOT</version>
+                            <version>4.0.0-SNAPSHOT</version>
                             <executions>
                                 <execution>
                                     <phase>compile</phase>

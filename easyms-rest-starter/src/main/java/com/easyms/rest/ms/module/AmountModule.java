@@ -1,14 +1,14 @@
 package com.easyms.rest.ms.module;
 
 import com.easyms.rest.ms.utils.AmountUtils;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.module.SimpleModule;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 
 /**
@@ -22,18 +22,18 @@ public class AmountModule extends SimpleModule {
         this.addDeserializer(BigDecimal.class, new BigDecimalJsonDeserializer());
     }
 
-    public class BigDecimalJsonSerializer extends JsonSerializer<BigDecimal> {
+    public class BigDecimalJsonSerializer extends ValueSerializer<BigDecimal> {
 
         @Override
-        public void serialize(BigDecimal value, JsonGenerator jsonGenerator, com.fasterxml.jackson.databind.SerializerProvider serializerProvider) throws IOException {
+        public void serialize(BigDecimal value, JsonGenerator jsonGenerator, SerializationContext serializerProvider) {
             jsonGenerator.writeString(AmountUtils.rounded(value).toString());
         }
     }
 
-    public class BigDecimalJsonDeserializer extends JsonDeserializer<BigDecimal> {
+    public class BigDecimalJsonDeserializer extends ValueDeserializer<BigDecimal> {
 
         @Override
-        public BigDecimal deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException {
+        public BigDecimal deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) {
             return AmountUtils.rounded(jsonParser.getValueAsString());
 
         }

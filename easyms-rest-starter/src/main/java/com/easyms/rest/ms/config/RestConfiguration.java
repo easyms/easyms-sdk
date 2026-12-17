@@ -4,8 +4,11 @@ package com.easyms.rest.ms.config;
 import com.easyms.rest.ms.error.CommonExceptionHandler;
 import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.client5.http.impl.cache.CacheConfig;
+import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.impl.cache.CachingHttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.core5.http.message.BasicHeader;
+import org.apache.hc.core5.util.Timeout;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -33,7 +36,15 @@ public class RestConfiguration {
     @Bean
     public HttpClient getHttpClient(CacheConfig cacheConfig) {
         BasicHeader basicHeader = new BasicHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE);
-        return CachingHttpClients.custom().setCacheConfig(cacheConfig).setDefaultHeaders(List.of(basicHeader)).build();
+        return CachingHttpClients.custom()
+                .setCacheConfig(cacheConfig)
+                .setDefaultHeaders(List.of(basicHeader))
+                .setConnectionManager(PoolingHttpClientConnectionManagerBuilder.create()
+                        .setDefaultConnectionConfig(ConnectionConfig.custom()
+                                .setConnectTimeout(Timeout.ofMilliseconds(DEFAULT_SERVICE_CONNECT_TIMEOUT))
+                                .build())
+                        .build())
+                .build();
     }
 
     @Bean
@@ -44,9 +55,7 @@ public class RestConfiguration {
     @Bean
     @Primary
     public HttpComponentsClientHttpRequestFactory provideHttpComponentsClientHttpRequestFactory(HttpClient httpClient) {
-        HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
-        factory.setConnectTimeout(DEFAULT_SERVICE_CONNECT_TIMEOUT);
-        return factory;
+        return new HttpComponentsClientHttpRequestFactory(httpClient);
     }
 
 }

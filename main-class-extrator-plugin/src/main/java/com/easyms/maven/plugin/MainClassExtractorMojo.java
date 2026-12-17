@@ -9,7 +9,7 @@ import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 
 import java.io.IOException;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.Collections;
 
 @Mojo(name = "sayhi")
@@ -21,7 +21,7 @@ public class MainClassExtractorMojo extends AbstractMojo {
     public void execute() throws MojoExecutionException {
         try {
             MainClassFinder.Result mainClassFinderResult =
-                    MainClassFinder.find(Collections.unmodifiableList(new DirectoryWalker(Paths.get(project.getBuild().getOutputDirectory())).walk()), (myClass) -> {
+                    MainClassFinder.find(Collections.unmodifiableList(new DirectoryWalker(Path.of(project.getBuild().getOutputDirectory())).walk()), (myClass) -> {
                     });
 
             if (mainClassFinderResult.getType() != MainClassFinder.Result.Type.MAIN_CLASS_FOUND) {

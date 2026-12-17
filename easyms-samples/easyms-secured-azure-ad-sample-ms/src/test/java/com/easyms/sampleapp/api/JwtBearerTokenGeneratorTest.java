@@ -1,6 +1,6 @@
 package com.easyms.sampleapp.api;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
@@ -12,12 +12,10 @@ import jakarta.inject.Inject;
 import net.minidev.json.JSONArray;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.MediaType;
-import org.springframework.security.rsa.crypto.KeyStoreKeyFactory;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -28,6 +26,9 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.security.KeyPair;
+import java.security.KeyStore;
+import java.security.PrivateKey;
+import java.security.cert.Certificate;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.text.ParseException;
@@ -137,13 +138,20 @@ public class JwtBearerTokenGeneratorTest {
 
     public KeyPair getkeyPair() {
         String jwtBearerKeystore = "classpath:jwtbearer-test.jks";
+        File keystoreFile;
         try {
-            File secretsFolder = ResourceUtils.getFile(jwtBearerKeystore);
-            InputStream inputStream = new FileInputStream(secretsFolder);
-            KeyStoreKeyFactory keyStoreKeyFactory = new KeyStoreKeyFactory(new InputStreamResource(inputStream), PASSWORD);
-            return keyStoreKeyFactory.getKeyPair(ALIAS);
+            keystoreFile = ResourceUtils.getFile(jwtBearerKeystore);
         } catch (FileNotFoundException e) {
             throw new IllegalStateException("Cannot found private key from keystore path " + jwtBearerKeystore, e);
+        }
+        try (InputStream inputStream = new FileInputStream(keystoreFile)) {
+            KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
+            keyStore.load(inputStream, PASSWORD);
+            PrivateKey privateKey = (PrivateKey) keyStore.getKey(ALIAS, PASSWORD);
+            Certificate certificate = keyStore.getCertificate(ALIAS);
+            return new KeyPair(certificate.getPublicKey(), privateKey);
+        } catch (Exception e) {
+            throw new IllegalStateException("Cannot read the key pair " + ALIAS + " from " + jwtBearerKeystore, e);
         }
     }
 

@@ -1,0 +1,19 @@
+easyms:
+  loader:
+    scope: default
+---
+spring:
+  config:
+    activate:
+      on-profile: alpha
+easyms:
+  loader:
+    scope: alpha
+---
+spring:
+  config:
+    activate:
+      on-profile: beta, gamma
+easyms:
+  loader:
+    scope: beta-gamma

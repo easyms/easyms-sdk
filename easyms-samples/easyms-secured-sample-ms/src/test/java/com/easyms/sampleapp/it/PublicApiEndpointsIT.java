@@ -4,12 +4,12 @@ import com.easyms.it.probe.RealmRoleProbe;
 import com.easyms.security.common.ms.config.security.RoutesHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -53,7 +53,7 @@ class PublicApiEndpointsIT {
             return new RoutesHandler() {
                 @Override
                 public RequestMatcher[] publicEndpoints() {
-                    return new RequestMatcher[]{new AntPathRequestMatcher("/it/authorities")};
+                    return new RequestMatcher[]{PathPatternRequestMatcher.pathPattern("/it/authorities")};
                 }
             };
         }
