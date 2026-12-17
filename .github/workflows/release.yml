@@ -4,8 +4,9 @@
 # test suite, signs every artifact, uploads the bundle to the Central Portal and waits until Central has
 # published it — then tags the commit and opens the next development version.
 #
-# It refuses to start on anything but `master`, and refuses a SNAPSHOT version, because Central rejects
-# both and discovering that after a tag has been pushed means undoing a tag.
+# It runs from `master` or from a maintenance line named `<major>.x` — `master` carries the newest major,
+# `3.x` keeps the Spring Boot 3 line alive for consumers that have not migrated. It refuses a SNAPSHOT
+# version, because Central rejects one and discovering that after a tag has been pushed means undoing a tag.
 #
 # FOUR SECRETS are required, and the job fails naming the missing one rather than half-publishing:
 #   CENTRAL_TOKEN_USERNAME / CENTRAL_TOKEN_PASSWORD — a user token generated on central.sonatype.com,
@@ -15,8 +16,9 @@
 #                                                     the signature.
 #   GPG_PASSPHRASE                                  — that key's passphrase.
 #
-# AND the namespace must be verified on the Portal beforehand: `com.easyms` is claimed with a DNS TXT
-# record on easyms.com. Without it the upload is rejected whatever the build did.
+# AND the namespace must be verified on the Portal beforehand. `io.github.easyms` was verified on
+# 2026-12-17 by a public repository under the organisation, named after the key the Portal issued.
+# Central checks that repository anonymously, so a private one leaves the namespace pending in silence.
 name: Release
 
 on:
@@ -38,11 +40,13 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      - name: Refuse to release from anywhere but master
-        if: github.ref != 'refs/heads/master'
+      - name: Refuse to release from anywhere but master or a maintenance line
         run: |
-          echo "Releases are cut from master; this run is on ${{ github.ref }}." >&2
-          exit 1
+          case "${{ github.ref_name }}" in
+            master|[0-9]*.x) ;;
+            *) echo "Releases are cut from master or a <major>.x line; this run is on ${{ github.ref_name }}." >&2
+               exit 1 ;;
+          esac
 
       - name: Refuse a SNAPSHOT version
         run: |
@@ -98,7 +102,7 @@ jobs:
         run: |
           mvn -B -ntp versions:set -DnewVersion=${{ inputs.nextVersion }}-SNAPSHOT -DgenerateBackupPoms=false
           git commit -am "build: start ${{ inputs.nextVersion }}-SNAPSHOT"
-          git push origin HEAD:master
+          git push origin HEAD:${{ github.ref_name }}
 
       - name: Create the GitHub release
         uses: softprops/action-gh-release@v2
