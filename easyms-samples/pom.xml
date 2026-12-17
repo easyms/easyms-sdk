@@ -11,6 +11,7 @@
 
     <artifactId>easyms-samples</artifactId>
     <packaging>pom</packaging>
+    <name>easyms-samples</name>
 
     <modules>
         <module>easyms-secured-azure-ad-sample-ms</module>

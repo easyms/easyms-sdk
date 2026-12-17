@@ -10,6 +10,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>easyms-azure-ad-secured-rest-starter</artifactId>
+    <name>easyms-azure-ad-secured-rest-starter</name>
     <dependencyManagement>
         <dependencies>
             <dependency>

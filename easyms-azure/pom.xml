@@ -11,6 +11,7 @@
 
     <artifactId>easyms-azure</artifactId>
     <packaging>pom</packaging>
+    <name>easyms-azure</name>
 
     <modules>
         <module>easyms-azure-ad-secured-rest-starter</module>

@@ -10,6 +10,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>easyms-messaging</artifactId>
+    <name>easyms-messaging</name>
     <dependencyManagement>
         <dependencies>
             <dependency>
