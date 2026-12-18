@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.4</version>
+        <version>4.2.1</version>
         <relativePath/>
     </parent>
 
@@ -78,7 +78,8 @@
         <commons-collections4.version>4.4</commons-collections4.version>
         <app.id>${project.artifactId}</app.id>
         <swagger.project.contact>${project.description}</swagger.project.contact>
-        <spring-cloud-dependencies.version>2025.1.6</spring-cloud-dependencies.version>
+        <spring-cloud-dependencies.version>2026.0.1</spring-cloud-dependencies.version>
+        <spring-cloud-azure-dependencies.version>7.5.0</spring-cloud-azure-dependencies.version>
         <spring.boot-admin.version>4.1.6</spring.boot-admin.version>
         <openapi.version>3.0.3</openapi.version>
         <logstash-logback-encoder.version>7.0.1</logstash-logback-encoder.version>
@@ -716,10 +717,16 @@
                 <version>1.4.14</version>
             </dependency>
 
-            <!-- The Spring Cloud train is imported FIRST, on purpose. The Azure BOM manages
-                 org.springframework.cloud artifacts of its own, and the first import wins: with Azure
-                 ahead, the Azure sample resolved one release train while every other module resolved
-                 another, and whichever Spring Boot version was set, one of the two refused to start. -->
+            <!-- The Spring Cloud train is imported FIRST, and every module now takes its version from
+                 the property above. Measured on 2026-12-18: the Azure BOM 7.5.0 manages nothing under
+                 org.springframework.cloud, so the import ORDER is not what used to defeat a train bump —
+                 ten modules each re-imported the train with a hardcoded version, and a child's own
+                 dependencyManagement beats the inherited one. Raising the property alone changed
+                 nothing until they were brought back to it.
+
+                 Spring Cloud enforces the pairing itself: CompatibilityVerifier refuses to start on an
+                 invalid pair and names the acceptable Spring Boot versions. Do not disable it. The
+                 machine-readable matrix lives in start.spring.io's `bom-ranges`. -->
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
@@ -730,7 +737,7 @@
             <dependency>
                 <groupId>com.azure.spring</groupId>
                 <artifactId>spring-cloud-azure-dependencies</artifactId>
-                <version>7.5.0</version>
+                <version>${spring-cloud-azure-dependencies.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>

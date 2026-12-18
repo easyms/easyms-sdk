@@ -23,7 +23,7 @@
             <dependency>
                 <groupId>com.azure.spring</groupId>
                 <artifactId>spring-cloud-azure-dependencies</artifactId>
-                <version>7.5.0</version>
+                <version>${spring-cloud-azure-dependencies.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
